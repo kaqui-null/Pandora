@@ -4,7 +4,7 @@
 
 ```text
 my-application/
-├── mobile/
+├── frontend/
 └── backend/
 ```
 
