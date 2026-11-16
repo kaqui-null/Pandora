@@ -6,26 +6,25 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, type PressableStateCallbackType, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { palette } from '@/features/home/theme';
 
-import { ExternalLink } from './external-link';
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+type HoverState = PressableStateCallbackType & { hovered?: boolean };
 
 export default function AppTabs() {
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
+
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+            <TabButton>Início</TabButton>
           </TabTrigger>
+
           <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+            <TabButton>Explorar</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -34,43 +33,33 @@ export default function AppTabs() {
 }
 
 export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+  const { ref: _ref, ...pressableProps } = props;
+
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      {...pressableProps}
+      style={(state: HoverState) => [
+        styles.tab,
+        isFocused && styles.tabActive,
+        state.hovered && !isFocused && styles.tabHover,
+        state.pressed && styles.pressed,
+      ]}>
+      <Text style={[styles.tabText, isFocused && styles.tabTextActive]}>{children}</Text>
     </Pressable>
   );
 }
 
 export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
-        </ThemedText>
+    <View {...props} pointerEvents="box-none" style={styles.tabListContainer}>
+      <View style={styles.innerContainer}>
+        <View style={styles.brand}>
+          <Text style={styles.brandGlyph}>◎</Text>
+          <Text style={styles.brandText}>PANDORA</Text>
+        </View>
 
-        {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
-      </ThemedView>
+        <View style={styles.tabs}>{props.children}</View>
+      </View>
     </View>
   );
 }
@@ -79,37 +68,43 @@ const styles = StyleSheet.create({
   tabListContainer: {
     position: 'absolute',
     width: '100%',
-    padding: Spacing.three,
+    paddingHorizontal: 16,
+    paddingTop: 14,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
   },
   innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    alignItems: 'center',
     flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  externalPressable: {
+    maxWidth: 1152,
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
-  },
+    paddingVertical: 8,
+    paddingLeft: 22,
+    paddingRight: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 174, 75, 0.16)',
+    backgroundColor: 'rgba(6, 11, 19, 0.55)',
+    boxShadow: '0 10px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05)',
+    backdropFilter: 'blur(14px)',
+  } as object,
+  brand: { marginRight: 'auto', flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandGlyph: { color: palette.primary, fontSize: 18 },
+  brandText: { color: palette.foreground, fontSize: 13, fontWeight: '800', letterSpacing: 4.5 },
+  tabs: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  tab: {
+    paddingVertical: 8,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    cursor: 'pointer',
+  } as object,
+  tabActive: {
+    backgroundColor: 'rgba(245, 174, 75, 0.14)',
+    boxShadow: 'inset 0 0 0 1px rgba(245, 174, 75, 0.35)',
+  } as object,
+  tabHover: { backgroundColor: 'rgba(255, 255, 255, 0.06)' },
+  tabText: { color: palette.mutedForeground, fontSize: 13, fontWeight: '600', letterSpacing: 0.4 },
+  tabTextActive: { color: palette.primary },
+  pressed: { opacity: 0.7 },
 });
