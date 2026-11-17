@@ -155,10 +155,10 @@ export function Universe({ w, h, compact }: Props) {
 
       {/* Planeta rosa: Resenhas */}
       <PlanetShell
-        label="Resenhas"
-        subtitle="Notas, opiniões e conversas em vários níveis"
+        label="Comunidade"
+        subtitle="Feed, resenhas e conversas sobre o que você ama"
         accent="#E97AB2"
-        route={HOME_ROUTES.catalogo}
+        route={HOME_ROUTES.comunidade}
         cx={L.resenhas.x * w}
         cy={L.resenhas.y * h}
         hitW={L.resenhas.d * 1.2}

@@ -5,7 +5,7 @@ import { MotionProvider } from '../motion';
 import { HOME_ROUTES } from '../routes';
 import { palette } from '../theme';
 import { ClientUniverse } from '../universe/Universe';
-import { useViewportWidth } from '../useViewportWidth';
+import { useViewportHeight, useViewportWidth } from '../useViewportWidth';
 import { BottomFade } from './HeroImmersion';
 import { MotionToggle } from './MotionToggle';
 
@@ -13,7 +13,8 @@ function HeroInner() {
   const router = useRouter();
   const width = useViewportWidth();
   const compact = width < 820;
-  const height = compact ? 820 : 700;
+  const viewH = useViewportHeight();
+  const height = compact ? 820 : Math.min(900, Math.max(640, viewH));
   const top = compact ? (Platform.OS === 'web' ? 120 : 56) : 150;
 
   return (
@@ -46,7 +47,7 @@ function HeroInner() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Tenho tempo livre"
-              onPress={() => router.push(HOME_ROUTES.backlog)}
+              onPress={() => router.push(HOME_ROUTES.tempoLivre)}
               style={({ pressed }) => [styles.outlineButton, pressed && styles.pressed]}>
               <Text style={styles.outlineText}>Tenho tempo livre</Text>
             </Pressable>
