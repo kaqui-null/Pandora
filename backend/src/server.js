@@ -2,17 +2,14 @@ require('dotenv').config();
 
 const app = require('./app');
 const oracledb = require('oracledb');
+const db = require('./config/database');
 
 const PORT = process.env.PORT || 3000;
 
 async function startServer() {
     try {
 
-        await oracledb.createPool({
-            user: process.env.USER,
-            password: process.env.PASSWORD,
-            connectString: process.env.DB_CONNECT_STRING
-        });
+        await db.initialize();
 
         console.log('database connected');
 
