@@ -55,6 +55,36 @@ cd backend
 npm run dev
 ```
 
+### Database
+
+### 1. Subir o container
+Na raiz do projeto, inicie o banco de dados via Docker Compose:
+```bash
+docker compose up -d
+```
+
+### 2. Parâmetros de conexão
+
+- Host: localhost
+- Porta: 1521
+- Database / Service Name: FREEPDB1
+- Usuário: SYSTEM
+- Senha: danco_de_babos
+
+### 3. Criar o schema e as tabelas
+
+Conectado ao FREEPDB1 como SYSTEM:
+
+    Crie o usuário/schema pandora
+
+```sql
+CREATE USER pandora IDENTIFIED BY pandora123;
+GRANT CONNECT, RESOURCE, UNLIMITED TABLESPACE TO pandora;
+ALTER USER pandora QUOTA UNLIMITED ON USERS;
+```
+    
+    Execute as queries em db/create_tables.sql
+
 ## Tecnologias
 
 - React Native
