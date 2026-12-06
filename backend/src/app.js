@@ -5,6 +5,8 @@ const usuarioRoutes = require('./routes/users');
 const authRoutes = require('./routes/authRoutes');
 const omdbRoutes = require('./routes/OMDBRoutes');
 const igdbRoutes = require('./routes/IGDBRoutes');
+const musicBrainzRoutes = require('./routes/MusicBrainzRoutes');
+const googleBooksRoutes = require('./routes/GoogleBooksRoutes');
 
 // Middleware
 app.use(express.json());
@@ -15,11 +17,12 @@ app.use('/api/users', usuarioRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/filmes', omdbRoutes);
 app.use('/api/igdb', igdbRoutes);
+app.use('/api/musicbrainz', musicBrainzRoutes);
+app.use('/api/googlebooks', googleBooksRoutes);
 
 // Default route
 app.get('/', (req, res) => {
     res.json({ message: 'API is running' });
 });
-
 
 module.exports = app;
