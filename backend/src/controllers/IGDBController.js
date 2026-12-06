@@ -1,4 +1,4 @@
-const igdb_service = require('../services/IGDBService');
+const igdb_service = require('../../services/IGDBService');
 
 
 function handleError(res, error) {

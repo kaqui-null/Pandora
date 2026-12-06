@@ -1,4 +1,4 @@
-const omdbService = require('../services/omdbService');
+const omdbService = require('../../services/omdbService');
 
 // GET /api/filmes/search?title=movieTitle
 exports.searchMovies = async (req, res) => {

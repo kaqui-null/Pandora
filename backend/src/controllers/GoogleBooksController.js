@@ -1,4 +1,4 @@
-const googleBooksService = require('../services/GoogleBooksService');
+const googleBooksService = require('../../services/GoogleBooksService');
 
 async function searchBooks(req, res) {
     try {

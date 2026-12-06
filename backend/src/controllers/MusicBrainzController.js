@@ -1,4 +1,4 @@
-const musicBrainzService = require('../services/MusicBrainzService');
+const musicBrainzService = require('../../services/MusicBrainzService');
 
 async function searchArtists(req, res) {
     try {
