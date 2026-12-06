@@ -4,6 +4,7 @@ const app = express();
 const usuarioRoutes = require('./routes/users');
 const authRoutes = require('./routes/authRoutes');
 const omdbRoutes = require('./routes/OMDBRoutes');
+const igdbRoutes = require('./routes/IGDBRoutes');
 
 // Middleware
 app.use(express.json());
@@ -13,6 +14,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/users', usuarioRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/filmes', omdbRoutes);
+app.use('/api/igdb', igdbRoutes);
 
 // Default route
 app.get('/', (req, res) => {
