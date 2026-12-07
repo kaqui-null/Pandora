@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const controller = require('./media.controller');
+const auth = require('../../middleware/authMiddleware');
+router.get('/external/search', controller.search);
+router.post('/external/import', auth, controller.import);
+router.get('/', controller.list);
+router.get('/:id/conexoes', controller.connections);
+router.post('/conexoes', auth, controller.createConnection);
+router.get('/:id', controller.get);
+module.exports = router;
