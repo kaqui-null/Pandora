@@ -58,7 +58,7 @@ async function requestIGDB(endpoint, query) {
 }
 
 async function searchGames(query) {
-    const igdbQuery = `search "${query}"; fields name, cover.url, first_release_date, platforms.name, genres.name, summary; limit 10;`;
+    const igdbQuery = `search "${query}"; fields name, cover.image_id, first_release_date, platforms.name, genres.name, summary, involved_companies.company.name, involved_companies.developer, collection.name; limit 10;`;
     return await requestIGDB('games', igdbQuery);
 }
 
@@ -66,11 +66,14 @@ async function getGameDetailsById(id) {
     const result = await requestIGDB("games",
         `fields
             name,
-            cover.url,
+            cover.image_id,
             first_release_date,
             platforms.name,
             genres.name,
-            summary;
+            summary,
+            involved_companies.company.name,
+            involved_companies.developer,
+            collection.name;
         where id = ${id};
         limit 1;
         `);
@@ -106,4 +109,4 @@ module.exports = {
     getGameDetailsById,
     getPopularGames,
     getImageUrl,
-};
+};c

@@ -42,7 +42,7 @@ async function searchGamesByName(req, res) {
 // GET /api/games/:id
 async function getGameDetails(req, res) {
     try {
-        const { id } = Number(req.params.id);
+        const id = Number(req.params.id);
 
         if (isNaN(id) || id < 1) {
             return res.status(400).json({ error: 'Invalid game ID' });
@@ -96,3 +96,5 @@ async function getPopularGames(req, res) {
     }
 }
 
+
+module.exports = { searchGamesByName, getGameDetails, getPopularGames };
