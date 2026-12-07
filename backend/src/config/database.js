@@ -6,16 +6,19 @@ const dbConfig = {
     connectString: process.env.DB_CONNECT_STRING,
 };
 
+let pool;
+
 async const initializeDatabase = async () => {
     try {
-        await oracledb.createPool({
+        pool = await oracledb.createPool({
             ...dbConfig,
-            poolMin: 1,
-            poolMax: 10,
-            poolIncrement: 1
+            poolMin: Number(process.env.DB_POOL_MIN || 1),
+            poolMax: Number(process.env.DB_POOL_MAX || 10),
+            poolIncrement: Number(process.env.DB_POOL_ICREMENT || 1)
         });
 
         console.log('OracleDB connection pool created successfully');
+        return pool
     } catch (error) {
         console.error('Error creating OracleDB connection pool:', error);
         throw error;
@@ -42,8 +45,14 @@ async function closeConnection(connection) {
     }
 }
 
+async function closePool(pool){
+    if (pool) {await pool.close(10); pool = null}
+}
+
 module.exports = {
     initializeDatabase,
     getConnection,
-    closeConnection
+    closeConnection,
+    closePool,
+    oracledb
 };
