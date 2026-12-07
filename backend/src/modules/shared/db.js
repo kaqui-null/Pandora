@@ -26,7 +26,7 @@ function positiveId(value, field = 'id') {
 }
 
 function requiredText(value, field, max) {
-    if (typeof value !== 'string' || !value.trim() || value.trim().max() > max) {
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > max) {
         const error = new Error(`${field} é obrigatório e/ou deve ter até ${max} characteres`)
         error.status = 400
         throw error

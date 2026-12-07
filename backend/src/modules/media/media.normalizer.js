@@ -89,7 +89,7 @@ function normalizeMusicBrainz(data) {
 }
 
 module.exports = {
-    normalizeOMDb, 
+    normalizeOMDb: normalizedOMDb, 
     normalizeIGDB, 
     normalizeGoogleBook, 
     normalizeMusicBrainz 

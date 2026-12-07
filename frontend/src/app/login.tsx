@@ -80,10 +80,11 @@ function EntrarForm({ onForgot, onDone }: { onForgot: () => void; onDone: () => 
   const [erro, setErro] = useState('');
   const [ver, setVer] = useState(false);
 
-  const enviar = () => {
+  const enviar = async () => {
     if (!isEmail(email)) return setErro('Informe um e-mail válido.');
     if (!senha) return setErro('Informe sua senha.');
-    const r = login(email, senha);
+    setErro('');
+    const r = await login(email, senha);
     if (r.ok) onDone();
     else setErro(r.erro);
   };
@@ -124,7 +125,7 @@ function CadastroForm({ onDone }: { onDone: () => void }) {
     setErros((e) => ({ ...e, [k]: '' }));
   };
 
-  const enviar = () => {
+  const enviar = async () => {
     const e: Record<string, string> = {};
     if (f.nome.trim().length < 2) e.nome = 'Informe seu nome.';
     if (!/^[a-z0-9._]{3,20}$/i.test(f.usuario.trim())) e.usuario = '3 a 20 caracteres: letras, números, ponto ou _.';
@@ -134,7 +135,7 @@ function CadastroForm({ onDone }: { onDone: () => void }) {
     if (!aceite) e.aceite = 'É necessário aceitar os termos para criar a conta.';
     setErros(e);
     if (Object.keys(e).length) return;
-    const r = register({ nome: f.nome, usuario: f.usuario, email: f.email, senha: f.senha });
+    const r = await register({ nome: f.nome, usuario: f.usuario, email: f.email, senha: f.senha });
     if (r.ok) onDone();
     else setErros({ [r.campo ?? 'email']: r.erro });
   };

@@ -22,6 +22,8 @@ import {
   SEGUINDO_INICIAL,
   USUARIOS_INICIAIS,
 } from './seed';
+import { apiRequest, setAuthToken, type AuthResponse } from './api';
+
 import type {
   Activity,
   BacklogItem,
@@ -51,10 +53,10 @@ type Tone = 'ok' | 'erro' | 'info';
 interface Store {
   /* sessão */
   me: User | null;
-  login: (email: string, senha: string) => Result;
+  login: (email: string, senha: string) => Promise<Result>;
   loginDemo: (role: Role) => void;
   logout: () => void;
-  register: (d: { nome: string; usuario: string; email: string; senha: string }) => Result;
+  register: (d: { nome: string; usuario: string; email: string; senha: string }) => Promise<Result>;
   startRecovery: (email: string) => void;
   confirmCode: (email: string, codigo: string) => Result;
   resetPassword: (email: string, nova: string) => Result;
@@ -152,12 +154,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   /* ───── sessão ───── */
-  const login: Store['login'] = (email, senha) => {
-    const user = users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
-    if (!user || user.senha !== senha) return { ok: false, erro: 'E-mail ou senha incorretos.' };
-    setMeId(user.id);
-    notify(`Bem-vindo(a), ${user.nome.split(' ')[0]}!`);
-    return { ok: true };
+  const login: Store['login'] = async (email, senha) => {
+    try {
+      const response = await apiRequest<AuthResponse>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), senha }),
+      });
+      setAuthToken(response.token);
+      const apiUser = response.usuario;
+      const user: User = {
+        id: String(apiUser.id),
+        usuario: apiUser.nomeUsuario,
+        nome: apiUser.nomeExibicao,
+        email: apiUser.email,
+        senha: '',
+        bio: apiUser.bio || '',
+        role: apiUser.tipoPerfil === 'ADMIN' ? 'admin' : 'usuario',
+        avatarColor: '#F5AE4B',
+        avatarUri: apiUser.fotoPerfil || undefined,
+        seguidores: 0,
+      };
+      setUsers((list) => {
+        const exists = list.some((item) => item.id === user.id);
+        return exists ? list.map((item) => (item.id === user.id ? { ...item, ...user } : item)) : [user, ...list];
+      });
+      setMeId(user.id);
+      notify(`Bem-vindo(a), ${user.nome.split(' ')[0]}!`);
+      return { ok: true };
+    } catch (error) {
+      setAuthToken(null);
+      return { ok: false, erro: error instanceof Error ? error.message : 'Não foi possível entrar.' };
+    }
   };
 
   const loginDemo: Store['loginDemo'] = (role) => {
@@ -169,30 +196,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    setAuthToken(null);
     setMeId(null);
     notify('Você saiu da sua conta.', 'info');
   };
 
-  const register: Store['register'] = ({ nome, usuario, email, senha }) => {
-    if (users.some((x) => x.email.toLowerCase() === email.trim().toLowerCase()))
-      return { ok: false, campo: 'email', erro: 'Já existe uma conta com este e-mail.' };
-    if (users.some((x) => x.usuario.toLowerCase() === usuario.trim().toLowerCase()))
-      return { ok: false, campo: 'usuario', erro: 'Este nome de usuário já está em uso.' };
-    const novo: User = {
-      id: uid('u-'),
-      usuario: usuario.trim(),
-      nome: nome.trim(),
-      email: email.trim(),
-      senha,
-      bio: '',
-      role: 'usuario',
-      avatarColor: '#F5AE4B',
-      seguidores: 0,
-    };
-    setUsers((l) => [...l, novo]);
-    setMeId(novo.id);
-    notify('Conta criada! Bem-vindo(a) ao Pandora.');
-    return { ok: true };
+  const register: Store['register'] = async ({ nome, usuario, email, senha }) => {
+    try {
+      const response = await apiRequest<AuthResponse>('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ nome: nome.trim(), usuario: usuario.trim(), email: email.trim(), senha }),
+      });
+      setAuthToken(response.token);
+      const apiUser = response.usuario;
+      const novo: User = {
+        id: String(apiUser.id),
+        usuario: apiUser.nomeUsuario,
+        nome: apiUser.nomeExibicao,
+        email: apiUser.email,
+        senha: '',
+        bio: '',
+        role: apiUser.tipoPerfil === 'ADMIN' ? 'admin' : 'usuario',
+        avatarColor: '#F5AE4B',
+        seguidores: 0,
+      };
+      setUsers((list) => [novo, ...list]);
+      setMeId(novo.id);
+      notify('Conta criada! Bem-vindo(a) ao Pandora.');
+      return { ok: true };
+    } catch (error) {
+      setAuthToken(null);
+      const message = error instanceof Error ? error.message : 'Não foi possível criar a conta.';
+      return { ok: false, campo: message.toLowerCase().includes('usuário') || message.toLowerCase().includes('email') ? 'email' : undefined, erro: message };
+    }
   };
 
   const startRecovery: Store['startRecovery'] = (email) => {
