@@ -13,7 +13,19 @@ const SUBTYPE_INSERTS = {
            VALUES (:idMidia, :duracaoSegundos, :album, :isrc)`
 };
 
+// o oracledb exige que o objeto de binds tenha exatamente os nomes que o sql usa,
+// entao cada tipo tem seus campos com null por padrao
+const DEFAULT_DETAILS = {
+  FILME: { duracaoMinutos: null, diretor: null },
+  SERIE: { temporadas: null, episodios: null, statusSerie: null },
+  JOGO: { plataforma: null, desenvolvedor: null },
+  LIVRO: { isbn: null, numPaginas: null, editora: null },
+  MUSICA: { duracaoSegundos: null, album: null, isrc: null }
+};
+
 async function findExisting(connection, media) {
+  // antes passava o objeto media inteiro como binds (com campos que o sql nao usa),
+  // agora vai so o que a query precisa
   const rows = await query(connection, `
     SELECT idMidia FROM pandora.Midia
     WHERE tipoMidia = :tipoMidia
@@ -21,7 +33,11 @@ async function findExisting(connection, media) {
       AND ((anoLancamento = :anoLancamento) OR
            (anoLancamento IS NULL AND :anoLancamento IS NULL))
     FETCH FIRST 1 ROWS ONLY
-  `, media);
+  `, {
+    tipoMidia: media.tipoMidia,
+    titulo: media.titulo,
+    anoLancamento: media.anoLancamento ?? null
+  });
   return rows[0]?.IDMIDIA ?? null;
 }
 
@@ -50,22 +66,30 @@ async function importMedia(media) {
     const isNew = !idMidia;
     try {
       if (isNew) {
+        const sql = SUBTYPE_INSERTS[media.tipoMidia];
+        if (!sql) throw new Error(`Tipo de mídia não suportado: ${media.tipoMidia}`);
+
         const result = await connection.execute(`
-          INSERT INTO pandora.Midia (titulo, tipoMidia, anoLancamento, sinopse)
-          VALUES (:titulo, :tipoMidia, :anoLancamento, :sinopse)
+          INSERT INTO pandora.Midia (titulo, tipoMidia, anoLancamento, sinopse, capaUrl)
+          VALUES (:titulo, :tipoMidia, :anoLancamento, :sinopse, :capaUrl)
           RETURNING idMidia INTO :idMidia
         `, {
           titulo: media.titulo, tipoMidia: media.tipoMidia,
-          anoLancamento: media.anoLancamento, sinopse: media.sinopse,
+          anoLancamento: media.anoLancamento ?? null, sinopse: media.sinopse ?? null,
+          capaUrl: media.capaUrl ?? null,
           idMidia: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
         });
         idMidia = result.outBinds.idMidia[0];
 
-        const d = media.detalhes || {};
-        const binds = { idMidia, ...d };
-        const sql = SUBTYPE_INSERTS[media.tipoMidia];
-        if (!sql) throw new Error(`Tipo de mídia não suportado: ${media.tipoMidia}`);
+        // defaults primeiro, depois o que veio do normalizer por cima
+        const binds = { idMidia, ...DEFAULT_DETAILS[media.tipoMidia], ...(media.detalhes || {}) };
         await connection.execute(sql, binds);
+      } else if (media.capaUrl) {
+        // midia ja existia: so preenche a capa se ainda estiver vazia
+        await connection.execute(`
+          UPDATE pandora.Midia SET capaUrl = :capaUrl
+          WHERE idMidia = :idMidia AND capaUrl IS NULL
+        `, { capaUrl: media.capaUrl, idMidia });
       }
 
       for (const author of media.autores || []) {
@@ -124,15 +148,18 @@ async function importMedia(media) {
   });
 }
 
+// os aliases entre aspas fazem o oracle devolver as chaves em camelCase
+// (sem aspas ele devolveria IDMIDIA, TITULO...), mais facil pro front consumir
 async function listMedia(filters = {}) {
   return withConnection(async connection => {
     const where = [];
     const binds = {};
-    if (filters.tipo) { where.push('m.tipoMidia = :tipo'); binds.tipo = filters.tipo; }
+    if (filters.tipo) { where.push('m.tipoMidia = :tipo'); binds.tipo = String(filters.tipo).toUpperCase(); }
     if (filters.titulo) { where.push('LOWER(m.titulo) LIKE LOWER(:titulo)'); binds.titulo = `%${filters.titulo}%`; }
     if (filters.ano) { where.push('m.anoLancamento = :ano'); binds.ano = Number(filters.ano); }
     const sql = `
-      SELECT m.idMidia, m.titulo, m.tipoMidia, m.anoLancamento, m.sinopse
+      SELECT m.idMidia AS "idMidia", m.titulo AS "titulo", m.tipoMidia AS "tipoMidia",
+             m.anoLancamento AS "anoLancamento", m.sinopse AS "sinopse", m.capaUrl AS "capaUrl"
       FROM pandora.Midia m
       ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
       ORDER BY m.titulo
@@ -145,12 +172,13 @@ async function listMedia(filters = {}) {
 async function getMedia(idMidia) {
   return withConnection(async connection => {
     const rows = await query(connection, `
-      SELECT m.idMidia, m.titulo, m.tipoMidia, m.anoLancamento, m.sinopse,
-             f.duracaoMinutos, f.diretor,
-             s.temporadas, s.episodios, s.statusSerie,
-             j.plataforma, j.desenvolvedor,
-             l.isbn, l.numPaginas, l.editora,
-             mu.duracaoSegundos, mu.album, mu.isrc
+      SELECT m.idMidia AS "idMidia", m.titulo AS "titulo", m.tipoMidia AS "tipoMidia",
+             m.anoLancamento AS "anoLancamento", m.sinopse AS "sinopse", m.capaUrl AS "capaUrl",
+             f.duracaoMinutos AS "duracaoMinutos", f.diretor AS "diretor",
+             s.temporadas AS "temporadas", s.episodios AS "episodios", s.statusSerie AS "statusSerie",
+             j.plataforma AS "plataforma", j.desenvolvedor AS "desenvolvedor",
+             l.isbn AS "isbn", l.numPaginas AS "numPaginas", l.editora AS "editora",
+             mu.duracaoSegundos AS "duracaoSegundos", mu.album AS "album", mu.isrc AS "isrc"
       FROM pandora.Midia m
       LEFT JOIN pandora.Filme f ON f.idMidia = m.idMidia
       LEFT JOIN pandora.Serie s ON s.idMidia = m.idMidia

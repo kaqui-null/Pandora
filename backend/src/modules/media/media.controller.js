@@ -35,6 +35,7 @@ exports.get = async (req, res, next) => {
     try {
         const item = await repo.getMedia(positiveId(req.params.id))
         if (!item) return res.status(404).json({ message: "Mídia não encontrada" })
+            res.json(item)
     } catch (e) { next(e); }
 }
 

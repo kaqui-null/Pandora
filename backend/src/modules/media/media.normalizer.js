@@ -1,4 +1,3 @@
-
 function yearFrom(value) {
     if (!value) return null
     if (typeof value == 'number') {
@@ -21,27 +20,39 @@ function clean(value) {
     return value && value !== "N/A" ? String(value).trim() : null 
 }
 
+// omdb devolve "Type" com T maiúsculo (movie, series, episode) e a tabela Midia só aceita FILME/SERIE
+const OMDB_TIPOS = { movie: 'FILME', series: 'SERIE' }
+
 function normalizedOMDb(data) {
-    const type = String(data.type || '').toLowerCase() === 'series' ? 'SERIES' : 'FILME';
+    const type = OMDB_TIPOS[String(data.Type || '').toLowerCase()] || null
     const runtime = Number(String(data.Runtime || '').match(/\d+/)?.[0]) || null
     const directors = names(data.Director)
 
     return {
         titulo: clean(data.Title), tipoMidia: type, anoLancamento: yearFrom(data.Year),
         sinopse: clean(data.Plot),
-        detalhes: type === 'FILME'
-            ? { duracaoMinutos: runtime, diretor: directors[0] || null }
-            : { temporadas: Number(data.totalSeasons) || null, episodios: null, statusSerie: null },
+        capaUrl: clean(data.Poster), // "N/A" vira null
+        detalhes: type === 'SERIE'
+            ? { temporadas: Number(data.totalSeasons) || null, episodios: null, statusSerie: null }
+            : { duracaoMinutos: runtime, diretor: directors[0] || null },
         autores: directors.map(nome => ({ nome, papel: 'DIRETOR' })),
         generos: names(data.Genre), franquia: null,
         identificadorExterno: clean(data.imdbID), provedor: 'OMDB'
     }
 }
 
+// a capa do igdb vem como //images.igdb.com/.../t_thumb/xxx.jpg (precisa pedir cover.url na busca)
+function igdbCover(data) {
+    const url = data.cover?.url
+    if (!url) return null
+    return (url.startsWith('//') ? 'https:' + url : url).replace('t_thumb', 't_cover_big')
+}
+
 function normalizeIGDB(data) {
     return {
         titulo: clean(data.name), tipoMidia: 'JOGO', anoLancamento: yearFrom(data.first_release_date),
         sinopse: clean(data.summary),
+        capaUrl: igdbCover(data),
         detalhes: {
         plataforma: (data.platforms || []).map(x => x.name).filter(Boolean).join(', ') || null,
         desenvolvedor: (data.involved_companies || []).map(x => x.company?.name).filter(Boolean).join(', ') || null
@@ -62,6 +73,7 @@ function normalizeGoogleBook(data) {
   return {
     titulo: clean(info.title), tipoMidia: 'LIVRO', anoLancamento: yearFrom(info.publishedDate),
     sinopse: clean(info.description),
+    capaUrl: clean(info.imageLinks?.thumbnail)?.replace('http://', 'https://') ?? null,
     detalhes: { isbn, numPaginas: Number(info.pageCount) || null, editora: clean(info.publisher) },
     autores: (info.authors || []).map(nome => ({ nome, papel: 'AUTOR' })),
     generos: info.categories || [], franquia: null,
@@ -77,6 +89,7 @@ function normalizeMusicBrainz(data) {
     titulo: clean(data.title), tipoMidia: 'MUSICA',
     anoLancamento: yearFrom(release.date),
     sinopse: null,
+    capaUrl: null, // musicbrainz nao devolve capa direto
     detalhes: {
       duracaoSegundos: Number(data.length) ? Math.round(Number(data.length) / 1000) : null,
       album: clean(release.title), isrc: clean((data.isrcs || [])[0])
@@ -94,4 +107,3 @@ module.exports = {
     normalizeGoogleBook, 
     normalizeMusicBrainz 
 };
-

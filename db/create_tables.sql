@@ -36,6 +36,7 @@ CREATE TABLE pandora.Midia (
     tipoMidia      VARCHAR2(20)  NOT NULL CHECK (tipoMidia IN ('FILME', 'SERIE', 'JOGO', 'LIVRO', 'MUSICA')),
     anoLancamento  NUMBER(4),
     sinopse        VARCHAR2(2000),
+    capaUrl VARCHAR2(500),
     CONSTRAINT uq_midia_id_tipo UNIQUE (idMidia, tipoMidia)
 );
 
