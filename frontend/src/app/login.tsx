@@ -55,19 +55,6 @@ export default function LoginScreen() {
         {mode === 'criar' && <CadastroForm onDone={() => go.replace('/perfil')} />}
         {mode === 'recuperar' && <Recuperar onBack={() => setMode('entrar')} />}
       </Card>
-
-      {mode !== 'recuperar' ? (
-        <Card pad={18} style={{ gap: 12 }}>
-          <Text style={s.small}>CONTAS DE DEMONSTRAÇÃO</Text>
-          <View style={s.row}>
-            <Btn size="sm" variant="soft" label="Entrar como usuário" onPress={() => { app.loginDemo('usuario'); go.back(); }} />
-            <Btn size="sm" variant="soft" label="Entrar como administrador" onPress={() => { app.loginDemo('admin'); go.back(); }} />
-          </View>
-          <Text style={s.hint}>
-            demo@pandora.app / pandora123 · admin@pandora.app / admin1234
-          </Text>
-        </Card>
-      ) : null}
     </Page>
   );
 }
@@ -251,7 +238,6 @@ const s = StyleSheet.create({
   brand: { color: c.foreground, fontSize: 18, fontWeight: '800', letterSpacing: 6 },
   h: { color: c.foreground, fontSize: 20, fontWeight: '700' },
   p: { color: c.mutedForeground, fontSize: 14, lineHeight: 20 },
-  small: { color: c.accent, fontSize: 11, letterSpacing: 2.4, fontFamily: 'monospace' },
   hint: { color: c.mutedForeground, fontSize: 12 },
   err: { color: c.danger, fontSize: 12 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
