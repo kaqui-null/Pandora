@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useCapa } from '../../app/capas';
 import { duracaoMinutos, formatDuracao, formatNota } from '../backlog';
 
 import type { Obra } from '../data';
@@ -7,6 +9,24 @@ import { categoriaInfo, palette, withAlpha } from '../theme';
 
 export function ObraCover({ obra }: { obra: Obra }) {
   const { glyph, color } = categoriaInfo[obra.categoria];
+  // capa vem do banco (omdb); se nao tiver ou a imagem falhar, cai no quadrado colorido
+  const capa = useCapa(obra);
+  const [erro, setErro] = useState(false);
+
+  if (capa && !erro) {
+    return (
+      <View style={styles.cover}>
+        <Image
+          source={{ uri: capa }}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+          accessibilityLabel={`Capa de ${obra.titulo}`}
+          onError={() => setErro(true)}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.cover, { backgroundColor: withAlpha(color, 0.15) }]}>
       <Text style={[styles.coverGlyph, { color }]}>{glyph}</Text>

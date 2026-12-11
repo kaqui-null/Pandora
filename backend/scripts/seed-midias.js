@@ -7,6 +7,10 @@ const lista = [
   { tipo: 'FILME', query: 'Blade Runner' },
   { tipo: 'FILME', query: 'Blade Runner 2049' },
   { tipo: 'FILME', query: 'Interstellar' },
+  { tipo: 'SERIE', idExterno: 'tt5180504' },
+  { tipo: 'SERIE', idExterno: 'tt11126994' },
+  { tipo: 'SERIE', idExterno: 'tt12590266' },
+  { tipo: 'SERIE', idExterno: 'tt2395695' },
 ]
 
 async function main() {
