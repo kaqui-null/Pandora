@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useCapa } from '../../app/capas';
@@ -11,17 +11,33 @@ export function ObraCover({ obra }: { obra: Obra }) {
   const { glyph, color } = categoriaInfo[obra.categoria];
   // capa vem do banco (omdb); se nao tiver ou a imagem falhar, cai no quadrado colorido
   const capa = useCapa(obra);
+  const [tentativa, setTentativa] = useState(0);
   const [erro, setErro] = useState(false);
+
+  // se a url mudar (ex: a lista de capas chegou depois), zera o estado de erro
+  useEffect(() => {
+    setErro(false);
+    setTentativa(0);
+  }, [capa]);
+
+  // logos (wikimedia) sao horizontais: mostra inteiro em vez de cortar
+  const contain = !!capa && capa.includes('wikimedia');
 
   if (capa && !erro) {
     return (
-      <View style={styles.cover}>
+      <View style={[styles.cover, contain && { backgroundColor: withAlpha(color, 0.15) }]}>
         <Image
+          key={tentativa}
           source={{ uri: capa }}
-          style={StyleSheet.absoluteFill}
-          resizeMode="cover"
+          style={contain ? styles.imageContain : StyleSheet.absoluteFill}
+          resizeMode={contain ? 'contain' : 'cover'}
           accessibilityLabel={`Capa de ${obra.titulo}`}
-          onError={() => setErro(true)}
+          onError={() => {
+            // com 27 imagens carregando juntas alguma pode falhar; tenta de novo antes de desistir
+            console.warn('[capa] falhou:', obra.titulo, capa);
+            if (tentativa < 2) setTimeout(() => setTentativa((t) => t + 1), 1500 * (tentativa + 1));
+            else setErro(true);
+          }}
         />
       </View>
     );
@@ -63,6 +79,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  imageContain: { position: 'absolute', top: 12, left: 12, right: 12, bottom: 12 },
   coverGlyph: { fontSize: 40, opacity: 0.6 },
   coverTitle: {
     position: 'absolute',

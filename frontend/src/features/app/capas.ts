@@ -21,18 +21,23 @@ const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 
 // cache no modulo: busca a lista uma vez so e avisa quem estiver esperando
 let capasPorTitulo: Map<string, string> | null = null;
-let carregando: Promise<void> | null = null;
+let carregando = false;
 const ouvintes = new Set<() => void>();
 
-function carregar() {
-  if (carregando) return;
-  carregando = apiRequest<MidiaApi[]>('/api/midia')
+function carregar(tentativa = 0) {
+  if (capasPorTitulo || (carregando && tentativa === 0)) return;
+  carregando = true;
+  apiRequest<MidiaApi[]>('/api/midia')
     .then((lista) => {
       capasPorTitulo = new Map(lista.filter((m) => m.capaUrl).map((m) => [norm(m.titulo), m.capaUrl as string]));
+      carregando = false;
       ouvintes.forEach((f) => f());
     })
-    .catch(() => {
-      carregando = null; // back fora do ar: tenta de novo na proxima vez
+    .catch((e) => {
+      console.warn('[capas] falha ao buscar /api/midia:', e?.message ?? e);
+      // back reiniciando ou fora do ar: tenta de novo com espera crescente
+      if (tentativa < 4) setTimeout(() => carregar(tentativa + 1), 1500 * (tentativa + 1));
+      else carregando = false;
     });
 }
 
