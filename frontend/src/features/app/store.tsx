@@ -23,6 +23,7 @@ import {
   USUARIOS_INICIAIS,
 } from './seed';
 import { apiRequest, setAuthToken, type AuthResponse } from './api';
+import { clearSession, loadSession, saveSession } from './session';
 
 import type {
   Activity,
@@ -140,6 +141,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const me = useMemo(() => users.find((x) => x.id === meId) ?? null, [users, meId]);
 
+  /* restaura a sessão salva ao abrir ou recarregar o app */
+  useEffect(() => {
+    let ativo = true;
+    loadSession().then((s) => {
+      if (!ativo || !s) return;
+      setAuthToken(s.token);
+      const a = s.usuario;
+      const user: User = {
+        id: String(a.id),
+        usuario: a.nomeUsuario,
+        nome: a.nomeExibicao,
+        email: a.email,
+        senha: '',
+        bio: a.bio || '',
+        role: a.tipoPerfil === 'ADMIN' ? 'admin' : 'usuario',
+        avatarColor: '#F5AE4B',
+        avatarUri: a.fotoPerfil || undefined,
+        seguidores: 0,
+      };
+      setUsers((list) => (list.some((u) => u.id === user.id) ? list : [user, ...list]));
+      setMeId((atual) => atual ?? user.id);
+    });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 3200);
@@ -161,6 +189,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ email: email.trim(), senha }),
       });
       setAuthToken(response.token);
+      saveSession({ token: response.token, usuario: response.usuario });
       const apiUser = response.usuario;
       const user: User = {
         id: String(apiUser.id),
@@ -197,6 +226,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setAuthToken(null);
+    clearSession();
     setMeId(null);
     notify('Você saiu da sua conta.', 'info');
   };
@@ -208,6 +238,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ nome: nome.trim(), usuario: usuario.trim(), email: email.trim(), senha }),
       });
       setAuthToken(response.token);
+      saveSession({ token: response.token, usuario: response.usuario });
       const apiUser = response.usuario;
       const novo: User = {
         id: String(apiUser.id),
@@ -265,6 +296,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setReviews((l) => l.filter((r) => r.userId !== me.id));
     setComments((l) => l.map((c) => (c.userId === me.id ? { ...c, excluido: true } : c)));
     setUsers((l) => l.filter((x) => x.id !== me.id));
+    setAuthToken(null);
+    clearSession();
     setMeId(null);
     notify('Conta e dados excluídos.', 'info');
   };
