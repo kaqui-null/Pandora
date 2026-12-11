@@ -36,7 +36,7 @@ CREATE TABLE pandora.Midia (
     tipoMidia      VARCHAR2(20)  NOT NULL CHECK (tipoMidia IN ('FILME', 'SERIE', 'JOGO', 'LIVRO', 'MUSICA')),
     anoLancamento  NUMBER(4),
     sinopse        VARCHAR2(2000),
-    capaUrl VARCHAR2(500),
+    capaUrl        VARCHAR2(500),
     CONSTRAINT uq_midia_id_tipo UNIQUE (idMidia, tipoMidia)
 );
 
@@ -114,9 +114,10 @@ CREATE TABLE pandora.Avaliacao (
     idAvaliacao NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     idUsuario   NUMBER NOT NULL,
     idMidia     NUMBER NOT NULL,
-    nota        NUMBER(3,1) NOT NULL CHECK (nota BETWEEN 0 AND 10),
+    nota        NUMBER(3,1) NOT NULL,
     comentario  VARCHAR2(1000),
     dataCriacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT ck_avaliacao_nota CHECK (nota BETWEEN 0 AND 5),
     CONSTRAINT fk_avaliacao_usuario FOREIGN KEY (idUsuario) REFERENCES pandora.Usuario (idUsuario),
     CONSTRAINT fk_avaliacao_midia FOREIGN KEY (idMidia) REFERENCES pandora.Midia (idMidia),
     CONSTRAINT uq_avaliacao_usuario_midia UNIQUE (idUsuario, idMidia)
@@ -197,4 +198,3 @@ CREATE TABLE pandora.Denuncia (
 );
 
 COMMIT;
-
