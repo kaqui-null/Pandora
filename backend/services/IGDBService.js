@@ -109,4 +109,4 @@ module.exports = {
     getGameDetailsById,
     getPopularGames,
     getImageUrl,
-};c
+};

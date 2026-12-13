@@ -19,7 +19,7 @@ my-application/
 ### Frontend (React Native)
 
 ```bash
-cd mobile
+cd frontend
 npm install
 npx expo install react-dom react-native-web
 ```
@@ -38,7 +38,7 @@ npm install
 Para testar no mobile, instale o Expo Go e execute:
 
 ```bash
-cd mobile
+cd frontend
 npx expo start
 ```
 

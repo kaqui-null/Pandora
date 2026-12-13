@@ -1,10 +1,6 @@
 const baseUrl = 'https://musicbrainz.org/ws/2';
 
-const USER_AGENT = process.env.MUSICBRAINZ_USER_AGENT;
-
-if (!USER_AGENT) {
-    throw new Error('MUSICBRAINZ_USER_AGENT environment variable is not set');
-}
+const USER_AGENT = process.env.MUSICBRAINZ_USER_AGENT || 'Pandora/1.0 (email@example.com)';
 
 // Req limiter
 let requestQueue = Promise.resolve();

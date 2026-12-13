@@ -55,19 +55,6 @@ export default function LoginScreen() {
         {mode === 'criar' && <CadastroForm onDone={() => go.replace('/perfil')} />}
         {mode === 'recuperar' && <Recuperar onBack={() => setMode('entrar')} />}
       </Card>
-
-      {mode !== 'recuperar' ? (
-        <Card pad={18} style={{ gap: 12 }}>
-          <Text style={s.small}>CONTAS DE DEMONSTRAÇÃO</Text>
-          <View style={s.row}>
-            <Btn size="sm" variant="soft" label="Entrar como usuário" onPress={() => { app.loginDemo('usuario'); go.back(); }} />
-            <Btn size="sm" variant="soft" label="Entrar como administrador" onPress={() => { app.loginDemo('admin'); go.back(); }} />
-          </View>
-          <Text style={s.hint}>
-            demo@pandora.app / pandora123 · admin@pandora.app / admin1234
-          </Text>
-        </Card>
-      ) : null}
     </Page>
   );
 }
@@ -80,10 +67,11 @@ function EntrarForm({ onForgot, onDone }: { onForgot: () => void; onDone: () => 
   const [erro, setErro] = useState('');
   const [ver, setVer] = useState(false);
 
-  const enviar = () => {
+  const enviar = async () => {
     if (!isEmail(email)) return setErro('Informe um e-mail válido.');
     if (!senha) return setErro('Informe sua senha.');
-    const r = login(email, senha);
+    setErro('');
+    const r = await login(email, senha);
     if (r.ok) onDone();
     else setErro(r.erro);
   };
@@ -124,7 +112,7 @@ function CadastroForm({ onDone }: { onDone: () => void }) {
     setErros((e) => ({ ...e, [k]: '' }));
   };
 
-  const enviar = () => {
+  const enviar = async () => {
     const e: Record<string, string> = {};
     if (f.nome.trim().length < 2) e.nome = 'Informe seu nome.';
     if (!/^[a-z0-9._]{3,20}$/i.test(f.usuario.trim())) e.usuario = '3 a 20 caracteres: letras, números, ponto ou _.';
@@ -134,7 +122,7 @@ function CadastroForm({ onDone }: { onDone: () => void }) {
     if (!aceite) e.aceite = 'É necessário aceitar os termos para criar a conta.';
     setErros(e);
     if (Object.keys(e).length) return;
-    const r = register({ nome: f.nome, usuario: f.usuario, email: f.email, senha: f.senha });
+    const r = await register({ nome: f.nome, usuario: f.usuario, email: f.email, senha: f.senha });
     if (r.ok) onDone();
     else setErros({ [r.campo ?? 'email']: r.erro });
   };
@@ -250,7 +238,6 @@ const s = StyleSheet.create({
   brand: { color: c.foreground, fontSize: 18, fontWeight: '800', letterSpacing: 6 },
   h: { color: c.foreground, fontSize: 20, fontWeight: '700' },
   p: { color: c.mutedForeground, fontSize: 14, lineHeight: 20 },
-  small: { color: c.accent, fontSize: 11, letterSpacing: 2.4, fontFamily: 'monospace' },
   hint: { color: c.mutedForeground, fontSize: 12 },
   err: { color: c.danger, fontSize: 12 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },

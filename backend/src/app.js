@@ -26,7 +26,7 @@ app.use('/api/chats', chatRoutes)
 
 // Modules
 app.use('/api/midia', require('./modules/media/media.routes'));
-app.use('/api/avaliacoes', require('./modules/reviews/reviews.routes'));
+app.use('/api/avaliacoes', require('./modules/reviews/review.routes'));
 app.use('/api/comentarios', require('./modules/comments/comments.routes'));
 app.use('/api/backlogs', require('./modules/backlog/backlog.routes'));
 app.use('/api/recomendacoes', require('./modules/recommendations/recommendations.routes'));

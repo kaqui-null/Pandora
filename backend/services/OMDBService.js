@@ -31,7 +31,8 @@ async function getOMDBMediaByTitle(title, year) {
 }
 
 module.exports = {
-    searchOMDBMedia,
+    searchOMDBMedia: searchMedia,
+    searchMedia,
     getOMDBMediaById,
     getOMDBMediaByTitle
 };
